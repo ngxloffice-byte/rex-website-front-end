@@ -45,16 +45,72 @@ if (heroCarousel && heroCopy && heroTitle && heroLead) {
 const commandItems = [...document.querySelectorAll(".command-list div")];
 
 if (commandItems.length) {
+  const commandFeatureImage = document.getElementById("commandFeatureImage");
+  const commandFeatureOverlay = document.getElementById("commandFeatureImageOverlay");
   let activeCommand = 0;
+  let crossfadeAnimation = null;
   commandItems[activeCommand].classList.add("is-active");
 
-  if (!reduceMotion) {
-    window.setInterval(() => {
-      commandItems[activeCommand].classList.remove("is-active");
-      activeCommand = (activeCommand + 1) % commandItems.length;
-      commandItems[activeCommand].classList.add("is-active");
-    }, 2200);
-  }
+  const showCommandFeature = (index) => {
+    const item = commandItems[index];
+    if (!item || !commandFeatureImage) return;
+    if (index === activeCommand) return;
+
+    if (crossfadeAnimation) {
+      crossfadeAnimation.cancel();
+      crossfadeAnimation = null;
+      commandFeatureOverlay.style.opacity = "0";
+    }
+
+    commandItems[activeCommand].classList.remove("is-active");
+    activeCommand = index;
+    item.classList.add("is-active");
+
+    if (reduceMotion || !commandFeatureOverlay) {
+      commandFeatureImage.src = item.dataset.featureImage;
+      commandFeatureImage.alt = item.dataset.featureAlt;
+      return;
+    }
+
+    const preload = new Image();
+    preload.onload = () => {
+      if (index !== activeCommand) return;
+      commandFeatureOverlay.src = item.dataset.featureImage;
+      commandFeatureOverlay.alt = item.dataset.featureAlt;
+      crossfadeAnimation = commandFeatureOverlay.animate(
+        [
+          { opacity: 0, transform: "scale(0.985)" },
+          { opacity: 1, transform: "scale(1)" }
+        ],
+        {
+          duration: 220,
+          easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+          fill: "forwards"
+        }
+      );
+      crossfadeAnimation.finished.then(() => {
+        if (index !== activeCommand) return;
+        commandFeatureImage.src = item.dataset.featureImage;
+        commandFeatureImage.alt = item.dataset.featureAlt;
+        crossfadeAnimation.cancel();
+        commandFeatureOverlay.style.opacity = "0";
+      }).catch(() => {});
+    };
+    preload.src = item.dataset.featureImage;
+  };
+
+  commandItems.forEach((item, index) => {
+    item.addEventListener("mouseenter", () => showCommandFeature(index));
+    item.addEventListener("focusin", () => showCommandFeature(index));
+    item.addEventListener("click", () => showCommandFeature(index));
+    item.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        showCommandFeature(index);
+      }
+    });
+  });
+
 }
 
 let scrollQueued = false;
