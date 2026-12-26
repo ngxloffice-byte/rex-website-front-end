@@ -732,7 +732,7 @@ button:focus-visible {
 
 .lead-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.75fr) minmax(520px, 1fr);
+  grid-template-columns: minmax(0, 0.82fr) 520px;
   align-items: center;
   gap: 64px;
 }
@@ -789,12 +789,14 @@ button:focus-visible {
 }
 
 .lead-form-card {
+  width: 520px;
+  justify-self: end;
   min-width: 0;
   overflow: hidden;
   border: 1px solid #cbdcf2;
   border-radius: 16px;
-  background: var(--white);
-  box-shadow: 24px 32px 64px rgba(23, 78, 166, 0.12);
+  background: #fbfdff;
+  box-shadow: 16px 24px 48px rgba(23, 78, 166, 0.12);
 }
 
 .lead-form-heading {
@@ -835,15 +837,14 @@ button:focus-visible {
 
 .lead-form-frame {
   width: 100%;
-  height: 850px;
+  height: 600px;
   overflow: hidden;
-  background: var(--white);
+  background: #fbfdff;
 }
 
 .lead-form-frame iframe {
   width: 100%;
-  max-width: 600px;
-  height: 850px;
+  height: 600px;
   display: block;
   margin: 0 auto;
   border: 0;
@@ -1196,7 +1197,9 @@ button:focus-visible {
     max-width: 680px;
   }
   .lead-form-card {
-    max-width: 680px;
+    width: min(520px, 100%);
+    max-width: 520px;
+    justify-self: center;
   }
   .footer-top {
     grid-template-columns: 1fr 360px;
@@ -1311,6 +1314,17 @@ button:focus-visible {
     align-items: flex-start;
     flex-direction: column;
     justify-content: center;
+  }
+  .lead-grid {
+    gap: 32px;
+  }
+  .lead-form-heading {
+    min-height: 72px;
+    padding: 12px 16px;
+  }
+  .lead-form-frame,
+  .lead-form-frame iframe {
+    height: 620px;
   }
 }
 
